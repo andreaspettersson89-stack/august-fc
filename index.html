@@ -75,9 +75,18 @@
       <div><div class="stor rubrik" id="sTidStor">20 min kvar i dag</div><div class="sma" id="sTidSma">av 20 minuter</div></div>
     </div>
 
-    <div class="yta in" style="--d:3" id="sSenaste">
-      <div class="etikett">Senaste matcherna</div>
-      <ul class="lista" id="sSenasteLista"></ul>
+    <div class="yta bosskort in" style="--d:3" id="sBoss"></div>
+    <div class="yta bonuskort in" style="--d:3" id="sBonus"></div>
+
+    <div class="yta in" style="--d:4">
+      <div class="etikett" id="sTabellRubrik">Tabellen</div>
+      <table class="tabell" id="sTabell"></table>
+      <div class="not">Topp två flyttas upp en division när säsongen är slut. Ingen åker ur.</div>
+    </div>
+
+    <div class="yta in" style="--d:5">
+      <div class="radtopp"><div class="etikett" style="margin:0">Märken</div><button class="smaknapp" id="sAllaMarken">Alla märken ›</button></div>
+      <div class="markrad" id="sMarken"></div>
     </div>
 
     <p style="text-align:center;margin-top:14px"><button class="lank" id="sForalder">🔒 Föräldrar</button></p>
@@ -98,6 +107,7 @@
       <div class="zonnamn" id="mZon">Mittplan</div>
     </div>
     <div class="niva in" style="--d:2"><span id="mNiva">Matte · nivå 1</span><span class="prickar" id="mPrickar"></span></div>
+    <div class="klocka" id="mKlocka"><i id="mKlockaBar"></i></div>
     <div class="yta fraga in" id="mFraga" style="--d:3">
       <div class="pill amnepill" id="mAmne"></div>
       <div class="flagga" id="mFlagga"></div>
@@ -141,7 +151,11 @@
       </div>
       <div class="pill gronpill" id="slNivaUpp"></div>
     </div>
-    <div class="yta tid in" style="--d:1" id="slTid">
+    <div class="yta sasongkort in" style="--d:1" id="slSasong"></div>
+    <div class="yta in" style="--d:1" id="slSerie"></div>
+    <div class="yta nyamarken in" style="--d:2" id="slMarken"></div>
+    <div class="yta utmaning in" style="--d:2" id="slBonus"></div>
+    <div class="yta tid in" style="--d:3" id="slTid">
       <svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--yta2)" stroke-width="4"/><circle id="slRing" cx="18" cy="18" r="15.5" fill="none" stroke="var(--guld)" stroke-width="4" stroke-linecap="round" stroke-dasharray="97.4 97.4" transform="rotate(-90 18 18)"/></svg>
       <div><div class="stor rubrik" id="slTidStor"></div><div class="sma" id="slTidSma"></div></div>
     </div>
@@ -163,6 +177,14 @@
         <button class="knapp ljus" id="tsHem">Till startsidan</button>
       </div>
     </div>
+  </section>
+
+  <!-- ======== MÄRKEN ======== -->
+  <section class="skarm lugn" id="marken">
+    <button class="tillbaka" id="mkTillbaka">‹ Tillbaka</button>
+    <div class="rubrik" style="font-size:30px;margin-bottom:4px">Märken</div>
+    <p class="dim liten" style="margin-bottom:12px" id="mkSumma"></p>
+    <div id="mkLista"></div>
   </section>
 
   <!-- ======== FÖRÄLDRAR ======== -->
@@ -193,6 +215,12 @@
       </div>
       <div class="not">Nivån flyttar sig av sig själv: 3 rätt i rad → upp, 2 fel i rad → ner. Knapparna är om du vill hoppa direkt.</div>
       <div id="fPerNiva" style="margin-top:10px"></div>
+    </div>
+
+    <div class="yta">
+      <div class="etikett">Bonusutmaningar att bocka av</div>
+      <ul class="lista" id="fBonus"></ul>
+      <div class="not">Efter matcherna får han en utmaning att göra på riktigt. Bocka av när han gjort den: det ger +1 poäng i tabellen och räknas till märket Bonusstjärna.</div>
     </div>
 
     <div class="yta">
@@ -230,6 +258,8 @@
 <script src="matte.js"></script>
 <script src="fragor.js"></script>
 <script src="quiz.js"></script>
+<script src="serie.js"></script>
+<script src="marken.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

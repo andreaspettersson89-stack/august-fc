@@ -4,18 +4,15 @@
   var NYCKEL = "august-fc-v1";
   var MATCH_FRAGOR = 10;
   var MINSTA_TID_FOR_MATCH = 5 * 60; // sekunder: en ny match startar bara om minst 5 minuter är kvar
+  var BOSS_SEKUNDER = 25;            // tidspress i bossmatchen
+  var MAX_BONUS = 3;                 // högst så många bonusutmaningar väntar samtidigt
   var $ = function (id) { return document.getElementById(id); };
   var tel = $("tel");
 
-  // Påhittade motståndare. Manchester United är alltid riktigt svaga (Andreas önskan).
-  var MOTSTANDARE = [
-    { namn: "Ekbackens IF", kort: "EKB" },
-    { namn: "Grusvägens BK", kort: "GRU" },
-    { namn: "Manchester United", kort: "MUN", svag: true },
-    { namn: "Nordstjärnan", kort: "NOR" },
-    { namn: "Bergsviks FF", kort: "BER" },
-    { namn: "Sjöviks SK", kort: "SJÖ" },
-    { namn: "Lindgårdens IF", kort: "LIN" }
+  // En ny boss varje vecka. Bossmatchen är svårare och har tidspress, och vinsten ger märket Bossjägare.
+  var BOSSAR = [
+    { namn: "Stålbergs IK", kort: "STÅ" }, { namn: "Järnvägens FF", kort: "JÄR" },
+    { namn: "Kungsholmens BK", kort: "KUN" }, { namn: "Fjällets IF", kort: "FJÄ" }
   ];
   var OVNINGAR = [
     { ikon: "🦵", ovn: "5 air squats", hur: "Ner som om du ska sätta dig på en stol, sedan upp igen.", visste: "I en knäböj jobbar framsida lår och rumpan mest. Det är de som gör att du hoppar högt och springer snabbt." },
@@ -24,6 +21,17 @@
     { ikon: "🧱", ovn: "Planka 15 sekunder", hur: "Rak som en bräda, från huvud till hälar.", visste: "Plankan tränar magen och bålen. En stark bål gör att du står emot i närkamper.", sek: 15 },
     { ikon: "🏃", ovn: "10 snabba knälyft", hur: "Spring på stället och lyft knäna högt.", visste: "Knälyft tränar musklerna framtill på höften. Dem använder du när du sprintar." },
     { ikon: "🦩", ovn: "Stå på ett ben i 15 sekunder", hur: "Byt ben om du vill. Titta på en punkt framför dig.", visste: "Balansen sitter i innerörat och i fötterna. Bra balans gör att du står kvar i tacklingar.", sek: 15 }
+  ];
+  // Bonusutmaningar: görs på riktigt, en vuxen bockar av i föräldravyn
+  var UTMANINGAR = [
+    { ikon: "🦶", text: "10 passningar mot väggen med vänsterfoten" },
+    { ikon: "⚽", text: "Jonglera bollen 10 gånger" },
+    { ikon: "💪", text: "10 armhävningar (knäna går bra)" },
+    { ikon: "🦵", text: "15 air squats" },
+    { ikon: "🏃", text: "5 sprinter så fort du kan, 10 meter" },
+    { ikon: "🎯", text: "Träffa en burk eller kon 3 gånger med bollen" },
+    { ikon: "🔄", text: "Dribbla runt 5 koner (eller skor) och tillbaka" },
+    { ikon: "🧱", text: "Planka i 30 sekunder" }
   ];
   var ZONER = { "-2": "Eget straffområde", "-1": "Egen planhalva", "0": "Mittplan", "1": "Anfall", "2": "Skottläge" };
 
@@ -35,7 +43,15 @@
   }
   var data = las();
   function spara() { try { localStorage.setItem(NYCKEL, JSON.stringify(data)); } catch (e) {} }
-  function idag() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function datumtext(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function idag() { return datumtext(new Date()); }
+  // Veckonummer enligt svensk kalender (måndag först)
+  function vecka() {
+    var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + 3 - ((d.getDay() + 6) % 7));
+    var v1 = new Date(d.getFullYear(), 0, 4);
+    return d.getFullYear() + "-v" + (1 + Math.round(((d - v1) / 864e5 - 3 + ((v1.getDay() + 6) % 7)) / 7));
+  }
+  function veckoBoss() { var n = parseInt(vecka().split("-v")[1], 10) || 0; return BOSSAR[n % BOSSAR.length]; }
   function lagnamn(namn) { return namn + " FC"; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function lagkort(lag) {
@@ -50,13 +66,21 @@
     return data.profiler[id];
   }
   function profil() { return data.profiler[data.aktiv]; }
+  // Delar som kom till senare skapas när de behövs, så att gamla spelare fungerar
+  function serie(p) { if (!p.serie) p.serie = Serie.nySerie(); return p.serie; }
+  function stat(p) { if (!p.stat) p.stat = { matcher: p.matcher.length, matteniva: p.niva }; return p.stat; }
+  function bonuslista(p) { if (!p.bonus) p.bonus = []; return p.bonus; }
   function quizLage(p, amne) {
     if (!p.quiz) p.quiz = {};
     if (!p.quiz[amne]) p.quiz[amne] = Quiz.nyttLage();
     return p.quiz[amne];
   }
+  function bossKlar(p) { return p.boss && p.boss.vecka === vecka(); }
   function amneInfo(id) { for (var i = 0; i < Quiz.AMNEN.length; i++) if (Quiz.AMNEN[i].id === id) return Quiz.AMNEN[i]; }
   function blanda(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+  function kopia(o) { return JSON.parse(JSON.stringify(o)); }
+  function lagetsNamn(p, namn) { return namn === Serie.EGET ? p.lag : namn; }
+  function plats(n) { return n + ":a"; }
   // Matchens 10 frågor: 5 matte och 5 quiz, halvtid efter 5. Alla tre quizämnen kommer med i varje match.
   function matchordning() {
     var amnen = blanda(Quiz.AMNEN.map(function (a) { return a.id; }));
@@ -76,7 +100,7 @@
     return Math.max(0, (p.maxtid + t.extra) * 60 - t.sek);
   }
   function minuter(sek) { return Math.ceil(sek / 60); }
-  function nastaMot(p) { return MOTSTANDARE[p.matcher.length % MOTSTANDARE.length]; }
+  function nastaMot(p) { return Serie.nastaMot(serie(p)); }
 
   // ---------- Skärmbyte ----------
   var aktivSkarm = null;
@@ -138,7 +162,6 @@
   }
 
   // ---------- Föräldrakoden ----------
-  // lage: "fraga" (skriv koden), "ny" (välj kod), "igen" (upprepa)
   function kodSkarm(rubrik, text, klar, avbryt) {
     ga("kod");
     var inmat = "";
@@ -164,7 +187,7 @@
   }
   function valjKod(klar, avbryt) {
     kodSkarm("Välj föräldrakod", "Fyra siffror. Koden behövs för speltid och för att byta spelare.", function (forsta) {
-      kodSkarm("Skriv koden igen", "Så att vi vet att den blev rätt.", function (andra, visaFel) {
+      kodSkarm("Skriv koden igen", "Så att vi vet att den blev rätt.", function (andra) {
         if (andra !== forsta) { valjKod(klar, avbryt); setTimeout(function () { $("kodFel").textContent = "Koderna var inte lika. Försök igen."; }, 50); return; }
         data.pin = forsta; spara(); klar();
       }, avbryt);
@@ -174,6 +197,18 @@
     kodSkarm("Föräldrar", "Skriv föräldrakoden", function (v, visaFel) {
       if (v === data.pin) klar(); else visaFel("Fel kod");
     }, function () { visaStart(); });
+  }
+
+  // ---------- Tabellen ----------
+  function tabellHtml(p, kompakt) {
+    var s = serie(p), t = Serie.tabell(s), h = "<tr class='rubrikrad'><td></td><td>Lag</td><td class='s'>S</td><td class='md'>+/−</td><td class='p'>P</td></tr>";
+    t.forEach(function (r, i) {
+      var sist = i === t.length - 1;
+      var klass = (r.eget ? "eget " : "") + (i < Serie.UPP && s.div > 1 ? "upp " : "") + (i === Serie.UPP - 1 && s.div > 1 ? "grans" : "");
+      var md = r.gm - r.im;
+      h += "<tr class='" + klass + "'><td class='pl'>" + (i + 1) + "</td><td>" + esc(lagetsNamn(p, r.namn)) + (r.svag && sist ? "<span class='skamt'>sist, som vanligt</span>" : "") + "</td><td class='s'>" + r.s + "</td><td class='md'>" + (md > 0 ? "+" : "") + md + "</td><td class='p'>" + r.p + "</td></tr>";
+    });
+    return h;
   }
 
   // ---------- Start ----------
@@ -188,33 +223,66 @@
     stor.textContent = minuter(k) + " min kvar i dag";
     sma.textContent = "av " + (p.maxtid + tidIdag(p).extra) + " minuter · " + (k >= MINSTA_TID_FOR_MATCH ? "räcker till en match till" : "för lite för en match till");
   }
+  function markIkon(def, steg, ny) {
+    return "<div class='mark" + (steg ? "" : " las") + "' title='" + esc(def.namn) + "'>" + def.ikon + (steg ? "<span class='st'>" + steg + "</span>" : "") + "</div>";
+  }
+  function forsok(fn) { return function () { if (kvar(profil()) < MINSTA_TID_FOR_MATCH) visaTidSlut(); else fn(); }; }
   function visaStart() {
     var p = profil();
     if (!p) { visaValkommen(); return; }
     ga("start");
-    var mot = nastaMot(p), bokstav = p.lag.charAt(0).toUpperCase();
+    var s = serie(p), mot = nastaMot(p), bokstav = p.lag.charAt(0).toUpperCase();
     $("sLag").textContent = p.lag; $("sLag2").textContent = p.lag;
     $("sSkold").textContent = bokstav; $("sSkold2").textContent = bokstav;
-    $("sSub").textContent = "Matte · nivå " + p.niva + " av " + Matte.MAXNIVA;
-    $("sOmgang").textContent = "MATCH " + (p.matcher.length + 1);
+    $("sSub").textContent = Serie.divnamn(s.div) + " · säsong " + s.sasong;
+    $("sOmgang").textContent = "OMGÅNG " + (s.omgang + 1) + " AV " + Serie.OMGANGAR;
     $("sMot").textContent = mot.namn; $("sMotSkold").textContent = mot.namn.charAt(0);
     ritaTid(p, $("sRing"), $("sTidStor"), $("sTidSma"));
-    var lista = p.matcher.slice(-4).reverse();
-    $("sSenasteLista").innerHTML = lista.length ? lista.map(function (m) {
-      var k = m.vi > m.de ? "v" : m.vi < m.de ? "f" : "";
-      return "<li><span>mot " + esc(m.mot) + "</span><span class='resultat " + k + "'>" + m.vi + "–" + m.de + "</span></li>";
-    }).join("") : "<li class='tom'>Inga matcher än. Dags för avspark!</li>";
-    $("sAvspark").onclick = function () { if (kvar(p) < MINSTA_TID_FOR_MATCH) visaTidSlut(); else startaMatch(); };
+    $("sAvspark").onclick = forsok(function () { startaMatch(false); });
+    // Veckans boss
+    var boss = veckoBoss(), bk = $("sBoss");
+    bk.style.display = "block";
+    if (bossKlar(p)) {
+      bk.className = "yta bosskort klar";
+      bk.innerHTML = "<div class='etikett'>👑 Veckans bossmatch</div><div>" + (p.boss.vann ? "Du slog " + esc(p.boss.mot) + " " + p.boss.vi + "–" + p.boss.de + "! " : esc(p.boss.mot) + " vann " + p.boss.de + "–" + p.boss.vi + ". ") + "<span class='dim'>Ny boss på måndag.</span></div>";
+    } else {
+      bk.className = "yta bosskort";
+      bk.innerHTML = "<div class='etikett'>👑 Veckans bossmatch</div><b>mot " + esc(boss.namn) + "</b><div class='dim liten'>Svårare frågor och " + BOSS_SEKUNDER + " sekunder per fråga. En chans per vecka.</div><button class='knapp' id='sBossKnapp'>Utmana bossen</button>";
+      $("sBossKnapp").onclick = forsok(function () { startaMatch(true); });
+    }
+    // Väntande bonusutmaning
+    var bl = bonuslista(p), bon = $("sBonus");
+    bon.style.display = bl.length ? "flex" : "none";
+    if (bl.length) bon.innerHTML = "<div class='ikon'>" + bl[0].ikon + "</div><div><div class='etikett' style='margin-bottom:2px'>⭐ Bonusutmaning" + (bl.length > 1 ? " (" + bl.length + " väntar)" : "") + "</div><b>" + esc(bl[0].text) + "</b><div class='not' style='margin-top:2px'>Gör den på riktigt. En vuxen bockar av: +1 poäng i tabellen.</div></div>";
+    // Tabellen och märkena
+    $("sTabellRubrik").textContent = "Tabellen · " + Serie.divnamn(s.div);
+    $("sTabell").innerHTML = tabellHtml(p, true);
+    var lista = Marken.lista(stat(p)).filter(function (x) { return x.steg; });
+    $("sMarken").innerHTML = lista.length ? lista.map(function (x) { return markIkon(x.def, x.steg); }).join("") : "<span class='dim liten'>Inga märken än. Det första kommer efter första matchen!</span>";
+    $("sAllaMarken").onclick = visaMarken;
     $("sForalder").onclick = function () { fragaKod(visaForalder); };
+  }
+  function visaMarken() {
+    var p = profil(), lista = Marken.lista(stat(p));
+    ga("marken");
+    var tot = 0, max = 0; lista.forEach(function (x) { tot += x.steg; max += x.def.steg.length; });
+    $("mkSumma").textContent = tot + " av " + max + " märken";
+    $("mkLista").innerHTML = lista.map(function (x) {
+      var trappa = x.def.steg.map(function (g, i) { return "<i class='" + (i < x.steg ? "ja" : "") + "'></i>"; }).join("");
+      var text = x.def.text + ": " + x.varde + (x.nasta ? " · nästa steg vid " + x.nasta : " · alla steg klara!");
+      return "<div class='markkort'>" + markIkon(x.def, x.steg) + "<div style='flex:1'><b>" + esc(x.def.namn) + "</b><div class='dim liten'>" + esc(text) + "</div><div class='trappa'>" + trappa + "</div></div></div>";
+    }).join("");
+    $("mkTillbaka").onclick = visaStart;
   }
 
   // ---------- Matchen ----------
   // Bollen står på mitten (0). Rätt svar = ett steg framåt, fel = ett steg bakåt. Tre rätt från mitten = mål.
-  var m = null, upptagen = false;
-  function startaMatch() {
-    var p = profil(), mot = nastaMot(p);
-    m = { mot: mot, i: 0, vi: 0, de: 0, pos: 0, ratt: 0, prick: [], startniva: p.niva, fraga: null, inmat: "", ordning: matchordning() };
+  var m = null, upptagen = false, klocka = null;
+  function startaMatch(boss) {
+    var p = profil(), mot = boss ? veckoBoss() : nastaMot(p);
+    m = { boss: !!boss, mot: mot, i: 0, vi: 0, de: 0, pos: 0, ratt: 0, quizRatt: 0, prick: [], startniva: p.niva, fraga: null, inmat: "", ordning: matchordning(), halvtidKlar: false };
     $("mVi").textContent = lagkort(p.lag); $("mDe").textContent = mot.kort;
+    $("mVi").parentNode.parentNode.classList.toggle("boss", m.boss);
     $("halvtid").classList.remove("visas"); $("utrop").className = "utrop";
     upptagen = false;
     ga("match"); ritaMatch(); nyFraga();
@@ -223,7 +291,7 @@
     $("mBoll").style.left = (50 + m.pos * 18) + "%";
     $("mZon").textContent = ZONER[m.pos];
     $("mRes").textContent = m.vi + "–" + m.de;
-    $("mMinut").textContent = Math.round(m.i * 90 / MATCH_FRAGOR) + "'";
+    $("mMinut").textContent = (m.boss ? "👑 " : "") + Math.round(m.i * 90 / MATCH_FRAGOR) + "'";
     var h = "";
     for (var k = 0; k < MATCH_FRAGOR; k++) h += '<i class="' + (m.prick[k] || "") + (k === m.i ? " nu" : "") + '"></i>';
     $("mPrickar").innerHTML = h;
@@ -233,27 +301,48 @@
     var ruta = $("mRuta");
     if (ruta) ruta.textContent = visat; else $("mSvarRad").textContent = visat;
   }
+  // Tidspressen i bossmatchen
+  function startaKlocka() {
+    stoppaKlocka();
+    var k = $("mKlocka"), bar = $("mKlockaBar");
+    k.style.display = m.boss ? "block" : "none";
+    if (!m.boss) return;
+    var slut = Date.now() + BOSS_SEKUNDER * 1000;
+    bar.style.width = "100%"; k.classList.remove("bratt");
+    klocka = setInterval(function () {
+      var kvarMs = slut - Date.now(), andel = Math.max(0, kvarMs / (BOSS_SEKUNDER * 1000));
+      bar.style.width = (andel * 100) + "%"; k.classList.toggle("bratt", andel < 0.3);
+      if (kvarMs <= 0) { stoppaKlocka(); if (!upptagen && m) { m.tidenSlut = true; svara(false); } }
+    }, 100);
+  }
+  function stoppaKlocka() { if (klocka) { clearInterval(klocka); klocka = null; } }
   function nyFraga() {
     var p = profil(), typ = m.ordning[m.i];
-    if (typ !== "m") { nyQuizfraga(p, typ); return; }
+    m.tidenSlut = false;
+    if (typ !== "m") { nyQuizfraga(p, typ); startaKlocka(); return; }
     $("mVal").style.display = "none"; $("mSiffror").style.display = "";
     $("mAmne").style.display = "none"; $("mFlagga").style.display = "none";
-    m.fraga = Matte.skapa(p.niva); m.fraga.typ = "matte"; m.inmat = "";
-    $("mNiva").textContent = "Matte · nivå " + p.niva;
+    var niva = m.boss ? Math.min(Matte.MAXNIVA, p.niva + 1) : p.niva;
+    m.fraga = Matte.skapa(niva); m.fraga.typ = "matte"; m.inmat = "";
+    $("mNiva").textContent = "Matte · nivå " + niva + (m.boss ? " 👑" : "");
     var q = m.fraga.q, ar = q.indexOf("□") >= 0;
     var html = ar ? q.replace(/[<>&]/g, "").replace("□", '<span class="ruta" id="mRuta"> </span>') : q;
     $("mQ").className = "q" + (ar ? "" : " text");
     $("mQ").innerHTML = html;
     $("mSvarRad").className = "svar" + (ar ? "" : " synlig");
     $("mSvarRad").textContent = ar ? "" : " ";
-    $("mMinus").disabled = p.niva < 8;
-    ritaSvar();
+    $("mMinus").disabled = niva < 8;
+    ritaSvar(); startaKlocka();
   }
   function nyQuizfraga(p, amne) {
-    var lage = quizLage(p, amne), v = Quiz.valj(FRAGOR[amne], lage), f = v.fraga, info = amneInfo(amne);
+    var lage = quizLage(p, amne), info = amneInfo(amne);
+    // I bossmatchen väljs frågan en nivå svårare, men hans vanliga nivå ändras inte
+    var sparadNiva = lage.niva; if (m.boss) lage.niva = Math.min(Quiz.MAXNIVA, lage.niva + 1);
+    var v = Quiz.valj(FRAGOR[amne], lage), f = v.fraga, visadNiva = lage.niva;
+    lage.niva = sparadNiva;
     m.fraga = { typ: "quiz", amne: amne, id: f.id, q: f.q, ratt: f.ratt, niva: f.niva, nyckel: info.namn + ": " + f.q + (f.flagga ? " " + f.flagga : "") };
     $("mSiffror").style.display = "none";
-    $("mNiva").textContent = info.namn + " · nivå " + lage.niva;
+    $("mNiva").textContent = info.namn + " · nivå " + visadNiva + (m.boss ? " 👑" : "");
     $("mAmne").style.display = "inline-block"; $("mAmne").textContent = info.ikon + " " + info.namn + (v.igen ? " · igen" : "");
     $("mFlagga").style.display = f.flagga ? "block" : "none"; $("mFlagga").textContent = f.flagga || "";
     $("mQ").className = "q text"; $("mQ").textContent = f.q;
@@ -265,7 +354,6 @@
         if (upptagen) return;
         var ratt = s === f.ratt;
         b.classList.add(ratt ? "rattval" : "felval");
-        if (!ratt) val.querySelectorAll("button").forEach(function (x) { if (x.textContent === f.ratt) x.classList.add("rattval"); });
         svara(ratt);
       };
       val.appendChild(b);
@@ -274,7 +362,7 @@
   function tryck(n) {
     if (upptagen || !m || m.fraga.typ !== "matte") return;
     if (n === "del") m.inmat = m.inmat.slice(0, -1);
-    else if (n === "minus") { if (profil().niva >= 8) m.inmat = m.inmat.charAt(0) === "−" ? m.inmat.slice(1) : "−" + m.inmat; }
+    else if (n === "minus") { if (m.fraga.niva >= 8) m.inmat = m.inmat.charAt(0) === "−" ? m.inmat.slice(1) : "−" + m.inmat; }
     else if (m.inmat.replace("−", "").length < 5) m.inmat += n;
     ritaSvar();
   }
@@ -295,35 +383,43 @@
   });
   $("mAvsluta").onclick = function () {
     if (upptagen) return;
-    if (confirm("Avsluta matchen? Den räknas inte.")) { m = null; visaStart(); }
+    if (confirm(m && m.boss ? "Avsluta bossmatchen? Då räknas den som förlorad den här veckan." : "Avsluta matchen? Den räknas inte.")) {
+      stoppaKlocka();
+      if (m && m.boss) { var p = profil(); p.boss = { vecka: vecka(), mot: m.mot.namn, vi: m.vi, de: Math.max(m.de, m.vi + 1), vann: false }; spara(); }
+      m = null; visaStart();
+    }
   };
 
   function facit(f) { if (f.typ === "quiz") return "Rätt svar: " + f.ratt; return f.q.indexOf("□") >= 0 ? f.q.replace("□", String(f.svar).replace("-", "−")) : "Svaret är " + String(f.svar).replace("-", "−"); }
   function svara(ratt) {
     var p = profil(), f = m.fraga, stort, litet, klass, tid = 900;
-    upptagen = true;
+    upptagen = true; stoppaKlocka();
     m.prick[m.i] = ratt ? "r" : "f";
+    if (f.typ === "quiz" && !ratt) $("mVal").querySelectorAll("button").forEach(function (x) { if (x.textContent === f.ratt) x.classList.add("rattval"); });
     // Statistik för föräldravyn
     if (!ratt) p.miss[f.nyckel] = (p.miss[f.nyckel] || 0) + 1;
-    // Nivån följer spelaren (matten och varje quizämne för sig)
-    var l;
+    // Nivån följer spelaren (matten och varje quizämne för sig). I bossmatchen ändras ingen nivå.
+    var l = { andring: 0 };
     if (f.typ === "quiz") {
-      var pa = (p.perAmne || (p.perAmne = {}))[f.amne] || (p.perAmne[f.amne] = [0, 0]); pa[1]++; if (ratt) pa[0]++;
-      var lage = quizLage(p, f.amne), andr = Quiz.efterSvar(lage, { id: f.id }, ratt);
-      l = { andring: andr, niva: lage.niva, quiz: true };
+      var pa = (p.perAmne || (p.perAmne = {}))[f.amne] || (p.perAmne[f.amne] = [0, 0]); pa[1]++; if (ratt) { pa[0]++; m.quizRatt++; }
+      var lage = quizLage(p, f.amne), fore = { niva: lage.niva, iRad: lage.iRad, felIRad: lage.felIRad };
+      var andr = Quiz.efterSvar(lage, { id: f.id }, ratt);
+      if (m.boss) { lage.niva = fore.niva; lage.iRad = fore.iRad; lage.felIRad = fore.felIRad; }
+      else l = { andring: andr, niva: lage.niva };
     } else {
       var pn = p.perNiva[f.niva] || (p.perNiva[f.niva] = [0, 0]); pn[1]++; if (ratt) pn[0]++;
-      l = Matte.efterSvar(p, ratt); p.niva = l.niva; p.iRad = l.iRad; p.felIRad = l.felIRad;
+      if (!m.boss) { l = Matte.efterSvar(p, ratt); p.niva = l.niva; p.iRad = l.iRad; p.felIRad = l.felIRad; }
     }
     if (ratt) {
       m.ratt++;
       if (m.pos === 2) { m.vi++; m.pos = 0; stort = "MÅL!"; litet = "Publiken jublar!"; klass = "mal"; tid = 1800; }
       else { m.pos++; stort = m.pos === 2 ? "Genombrott!" : "Passning!"; litet = l.andring > 0 ? "Rätt! Upp till nivå " + l.niva + " ⬆" : "Rätt!"; klass = "ratt"; if (l.andring > 0) tid = 1300; }
     } else {
-      klass = "fel"; tid = 2000; litet = facit(f);
+      klass = "fel"; tid = 2000; litet = (m.tidenSlut ? "Tiden tog slut! " : "") + facit(f);
       omstart($("mFraga"), "vobbel");
-      if (m.pos === -2 && m.mot.svag) { stort = "United missade!"; }
-      else if (m.pos === -2) { m.de++; m.pos = 0; stort = "Insläppt"; }
+      var malGrans = m.boss ? -1 : -2; // bossen gör mål lättare
+      if (m.pos <= malGrans && m.mot.svag) { stort = "United missade!"; }
+      else if (m.pos <= malGrans) { m.de++; m.pos = 0; stort = "Insläppt"; }
       else { m.pos--; stort = "Bollen tappad"; }
     }
     m.i++; ritaMatch(); spara();
@@ -342,7 +438,7 @@
   function halvtid() {
     var o = OVNINGAR[Math.floor(Math.random() * OVNINGAR.length)], h = $("halvtid"), k = $("htKnapp");
     $("htIkon").textContent = o.ikon; $("htOvn").textContent = o.ovn; $("htHur").textContent = o.hur; $("htVisste").textContent = o.visste;
-    function klar() { k.disabled = false; k.textContent = "Klar! Andra halvlek"; k.onclick = function () { h.classList.remove("visas"); upptagen = false; nyFraga(); }; }
+    function klar() { k.disabled = false; k.textContent = "Klar! Andra halvlek"; k.onclick = function () { m.halvtidKlar = true; h.classList.remove("visas"); upptagen = false; nyFraga(); }; }
     if (o.sek) {
       k.disabled = false; k.textContent = "Starta " + o.sek + " sekunder";
       k.onclick = function () {
@@ -352,28 +448,84 @@
     } else klar();
     omstart(h, "visas");
   }
+
   function slutsignal() {
-    var p = profil();
-    p.matcher.push({ datum: idag(), mot: m.mot.namn, vi: m.vi, de: m.de, ratt: m.ratt, antal: MATCH_FRAGOR });
+    var p = profil(), st = stat(p), fore = kopia(st), s = serie(p);
+    stoppaKlocka();
+    p.matcher.push({ datum: idag(), mot: m.mot.namn, vi: m.vi, de: m.de, ratt: m.ratt, antal: MATCH_FRAGOR, boss: m.boss || undefined });
     if (p.matcher.length > 200) p.matcher = p.matcher.slice(-200);
+    // Statistik till märkena
+    st.matcher = (st.matcher || 0) + 1;
+    st.mal = (st.mal || 0) + m.vi;
+    if (m.vi >= 3) st.hattrick = (st.hattrick || 0) + 1;
+    if (m.de === 0) st.nollan = (st.nollan || 0) + 1;
+    st.quizratt = (st.quizratt || 0) + m.quizRatt;
+    if (m.halvtidKlar) st.halvtid = (st.halvtid || 0) + 1;
+    st.matteniva = Math.max(st.matteniva || 1, p.niva);
+    var vinst = m.vi > m.de, oavg = m.vi === m.de, platsFore = Serie.plats(s), sasongInfo = null;
+    if (m.boss) {
+      p.boss = { vecka: vecka(), mot: m.mot.namn, vi: m.vi, de: m.de, vann: vinst };
+      if (vinst) st.boss = (st.boss || 0) + 1;
+    } else {
+      Serie.spelaOmgang(s, m.vi, m.de);
+      if (Serie.klar(s)) {
+        sasongInfo = Serie.avsluta(s); sasongInfo.tabell = Serie.tabell(s);
+        if (sasongInfo.upp) st.upp = (st.upp || 0) + 1;
+        if (sasongInfo.mastare) st.mastare = (st.mastare || 0) + 1;
+        p.serie = sasongInfo.ny;
+      }
+    }
+    // En ny bonusutmaning efter vanliga matcher, om inte för många redan väntar
+    var nyBonus = null;
+    if (!m.boss && bonuslista(p).length < MAX_BONUS) { nyBonus = UTMANINGAR[Math.floor(Math.random() * UTMANINGAR.length)]; p.bonus.push({ ikon: nyBonus.ikon, text: nyBonus.text, datum: idag() }); }
+    var nyaMarken = Marken.nya(fore, st);
     spara();
-    var vinst = m.vi > m.de, oavg = m.vi === m.de;
+
     ga("slut");
     $("slRes").textContent = m.vi + "–" + m.de;
-    $("slText").textContent = vinst ? "Vinst mot " + m.mot.namn + "!" : oavg ? "Oavgjort mot " + m.mot.namn : "Förlust, revansch nästa gång!";
-    var st = $("slStampel"); st.style.display = vinst || oavg ? "" : "none";
-    st.textContent = vinst ? "VINST" : "OAVGJORT"; st.style.background = vinst ? "var(--gron)" : "var(--guld)";
+    $("slText").textContent = m.boss
+      ? (vinst ? "Du slog bossen " + m.mot.namn + "!" : oavg ? "Oavgjort mot bossen. Nästan!" : m.mot.namn + " vann. Ny boss på måndag!")
+      : (vinst ? "Vinst mot " + m.mot.namn + "!" : oavg ? "Oavgjort mot " + m.mot.namn : "Förlust, revansch nästa gång!");
+    var stp = $("slStampel"); stp.style.display = vinst || oavg ? "" : "none";
+    stp.textContent = m.boss && vinst ? "BOSS SLAGEN" : vinst ? "VINST" : "OAVGJORT"; stp.style.background = vinst ? "var(--gron)" : "var(--guld)";
     $("slRatt").textContent = m.ratt + "/" + MATCH_FRAGOR;
     $("slNiva").textContent = p.niva; $("slMal").textContent = m.vi;
     var diff = p.niva - m.startniva, up = $("slNivaUpp");
     up.style.display = diff ? "" : "none";
     up.textContent = diff > 0 ? "⬆ Matte: från nivå " + m.startniva + " till " + p.niva : "Matte: nivå " + p.niva + " nästa match";
+    // Säsongen slut
+    var sk = $("slSasong");
+    if (sasongInfo) {
+      sk.style.display = "block";
+      sk.innerHTML = "<div class='etikett'>Säsongen är slut</div><div class='rubrik'>" + esc(p.lag) + " kom " + plats(sasongInfo.plats) + " i " + Serie.divnamn(sasongInfo.gammalDiv) + "</div><p style='margin-top:8px'>" +
+        (sasongInfo.mastare ? "🏆 MÄSTARE! Ni vann Division 1!" : sasongInfo.upp ? "⬆️ Uppflyttade till " + Serie.divnamn(sasongInfo.ny.div) + "!" : "Ny säsong i " + Serie.divnamn(sasongInfo.ny.div) + ". Topp två går upp!") + "</p>";
+    } else sk.style.display = "none";
+    // Tabellplatsen
+    var ss = $("slSerie");
+    if (!m.boss && !sasongInfo) {
+      var platsNu = Serie.plats(s), rorelse = platsNu < platsFore ? " ⬆ upp " + (platsFore - platsNu) : platsNu > platsFore ? " ⬇ ner " + (platsNu - platsFore) : "";
+      ss.style.display = "block";
+      ss.innerHTML = "<div class='etikett'>Tabellen · omgång " + s.omgang + " av " + Serie.OMGANGAR + "</div><b style='font-size:18px'>" + plats(platsNu) + " i " + Serie.divnamn(s.div) + rorelse + "</b>";
+    } else ss.style.display = "none";
+    // Nya märken
+    var nm = $("slMarken");
+    if (nyaMarken.length) {
+      nm.style.display = "block";
+      nm.innerHTML = "<div class='etikett'>Nytt märke!</div>" + nyaMarken.map(function (x) { return markIkon(x.def, x.steg); }).join("") +
+        "<div class='dim liten' style='margin-top:6px'>" + nyaMarken.map(function (x) { return esc(x.def.namn) + " steg " + x.steg; }).join(" · ") + "</div>";
+    } else nm.style.display = "none";
+    // Bonusutmaningen
+    var sb = $("slBonus");
+    if (nyBonus) {
+      sb.style.display = "flex";
+      sb.innerHTML = "<div class='ikon'>" + nyBonus.ikon + "</div><div><div class='etikett' style='margin-bottom:4px'>⭐ Bonusutmaning</div><b>" + esc(nyBonus.text) + "</b><div class='not' style='margin-top:2px'>En vuxen bockar av. Ger +1 poäng i tabellen.</div></div>";
+    } else sb.style.display = "none";
     ritaTid(p, $("slRing"), $("slTidStor"), $("slTidSma"));
     var racker = kvar(p) >= MINSTA_TID_FOR_MATCH;
     $("slVidare").textContent = racker ? "Spela en match till" : "Klar för i dag";
-    $("slVidare").onclick = function () { if (racker) startaMatch(); else visaTidSlut(); };
+    $("slVidare").onclick = function () { if (racker) startaMatch(false); else visaTidSlut(); };
     $("slHem").onclick = visaStart;
-    if (vinst) setTimeout(function () { konfetti(40); }, 350);
+    if (vinst || sasongInfo && (sasongInfo.upp || sasongInfo.mastare)) setTimeout(function () { konfetti(sasongInfo ? 90 : 40); }, 350);
     m = null;
   }
   function visaTidSlut() {
@@ -399,11 +551,23 @@
     document.querySelectorAll("#fExtra button").forEach(function (b) {
       b.onclick = function () { t.extra += +b.dataset.extra; spara(); visaForalderBehall(); };
     });
+    // Bonusutmaningar
+    var bl = bonuslista(p);
+    $("fBonus").innerHTML = bl.length ? bl.map(function (b, i) {
+      return "<li><span>" + b.ikon + " " + esc(b.text) + "</span><button class='bock' data-bonus='" + i + "'>Klar</button></li>";
+    }).join("") : "<li class='tom'>Inga väntar just nu.</li>";
+    $("fBonus").querySelectorAll("[data-bonus]").forEach(function (b) {
+      b.onclick = function () {
+        bl.splice(+b.dataset.bonus, 1);
+        var st = stat(p); st.bonus = (st.bonus || 0) + 1;
+        Serie.bonus(serie(p)); spara(); visaForalderBehall();
+      };
+    });
     // Matte
     $("fNiva").textContent = "Nivå " + p.niva + " av " + Matte.MAXNIVA;
     $("fNivaNamn").textContent = Matte.NIVAER[p.niva];
     $("fNivaNer").onclick = function () { if (p.niva > 1) { p.niva--; p.iRad = 0; p.felIRad = 0; spara(); visaForalderBehall(); } };
-    $("fNivaUpp").onclick = function () { if (p.niva < Matte.MAXNIVA) { p.niva++; p.iRad = 0; p.felIRad = 0; spara(); visaForalderBehall(); } };
+    $("fNivaUpp").onclick = function () { if (p.niva < Matte.MAXNIVA) { p.niva++; p.iRad = 0; p.felIRad = 0; stat(p).matteniva = Math.max(stat(p).matteniva || 1, p.niva); spara(); visaForalderBehall(); } };
     var rader = "";
     for (var n = 1; n <= Matte.MAXNIVA; n++) {
       var pn = p.perNiva[n]; if (!pn) continue;
@@ -449,6 +613,7 @@
   if (/[?&]robot\b/.test(location.search)) {
     window.__fraga = function () { return m && m.fraga; };
     window.__satt = function (f) { f(data); spara(); };
+    window.__match = function () { return m; };
   }
 
   // ---------- Igång ----------
