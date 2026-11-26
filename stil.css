@@ -120,6 +120,14 @@ button{font-family:inherit;color:inherit}
 .numpad button:disabled{opacity:.25}
 .skjut{margin-top:9px;min-height:54px}
 .kodpad{max-width:280px;margin:10px auto 0}
+.amnepill{margin-bottom:8px;display:none}
+.flagga{font-size:68px;line-height:1.05;margin-bottom:6px;display:none}
+.val{display:none;flex-direction:column;gap:8px}
+.val button{min-height:58px;border:0;border-radius:18px;background:#fff;color:var(--text);font:600 17px Inter,sans-serif;cursor:pointer;padding:6px 14px;box-shadow:0 3px 0 rgba(0,0,0,.14);line-height:1.25}
+.val button:active{transform:translateY(2px);box-shadow:none}
+.val button.rattval{background:var(--gron);color:#fff}
+.val button.felval{background:var(--rod);color:#fff}
+.varning{margin-top:10px;padding:10px 12px;border-radius:14px;background:#fff4d6;color:#7a5600;font-size:13px;font-weight:600;display:none}
 .kodpad button{background:var(--yta2);box-shadow:none}
 .prickrad{display:flex;gap:14px;justify-content:center}
 .prickrad i{width:16px;height:16px;border-radius:50%;border:2px solid var(--text)}

@@ -66,7 +66,7 @@
         <div class="lag"><div class="skold mot" id="sMotSkold">E</div><b id="sMot">Ekbackens IF</b></div>
       </div>
       <div class="perf"></div>
-      <div class="amnen"><span class="pill">🔢 Matte</span><span class="pill">💪 Halvtidsövning</span></div>
+      <div class="amnen"><span class="pill">🔢 Matte</span><span class="pill">⚽ Fotboll</span><span class="pill">🌍 Världen</span><span class="pill">💪 Kroppen</span></div>
       <button class="knapp" id="sAvspark">Avspark</button>
     </div>
 
@@ -99,10 +99,13 @@
     </div>
     <div class="niva in" style="--d:2"><span id="mNiva">Matte · nivå 1</span><span class="prickar" id="mPrickar"></span></div>
     <div class="yta fraga in" id="mFraga" style="--d:3">
+      <div class="pill amnepill" id="mAmne"></div>
+      <div class="flagga" id="mFlagga"></div>
       <div id="mQ"></div>
       <div class="svar" id="mSvarRad"></div>
     </div>
-    <div class="in" style="--d:4">
+    <div class="val in" id="mVal" style="--d:4"></div>
+    <div class="in" id="mSiffror" style="--d:4">
       <div class="numpad" id="mPad">
         <button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button>
         <button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button>
@@ -193,6 +196,13 @@
     </div>
 
     <div class="yta">
+      <div class="etikett">Quiz</div>
+      <div id="fQuiz"></div>
+      <div class="not">Nivå 1–4 per ämne, flyttar sig som matten. En fråga kommer inte igen förrän alla 100 i ämnet har kommit. Fel svar kommer tillbaka lite senare.</div>
+      <div class="varning" id="fQuizVarning"></div>
+    </div>
+
+    <div class="yta">
       <div class="etikett">Det som tar emot</div>
       <ul class="lista" id="fMiss"></ul>
     </div>
@@ -218,6 +228,8 @@
 </div>
 
 <script src="matte.js"></script>
+<script src="fragor.js"></script>
+<script src="quiz.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

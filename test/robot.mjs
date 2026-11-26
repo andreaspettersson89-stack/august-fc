@@ -34,7 +34,7 @@ await p.click('#sAvspark'); await p.waitForTimeout(600);
 ok(await p.isVisible('#match.visas'), 'matchen startar');
 ok((await p.textContent('#mVi')) === 'AFC', 'resultattavlan visar AFC');
 await p.screenshot({ path: ut + '/r3-match.png' });
-let halvtid = false, malBild = false;
+let halvtid = false, malBild = false, quizBild = false, quizSett = 0;
 for (let i = 0; i < 10; i++) {
   if (await p.isVisible('#halvtid.visas')) {
     halvtid = true; await p.screenshot({ path: ut + '/r5-halvtid.png' });
@@ -43,14 +43,23 @@ for (let i = 0; i < 10; i++) {
     await p.waitForTimeout(300);
   }
   const f = await p.evaluate(() => window.__fraga && window.__fraga());
-  const ratt = String(f.svar).replace('-', '−');
-  const skriv = (i === 3 || i === 4) ? '1' : ratt;
-  for (const c of skriv) await p.click(c === '−' ? '#mPad [data-n="minus"]' : `#mPad [data-n="${c}"]`);
-  await p.click('#mSkjut');
+  const felMedFlit = (i === 3 || i === 4);
+  if (f.typ === 'quiz') {
+    quizSett++;
+    if (!quizBild) { await p.screenshot({ path: ut + '/r3b-quiz.png' }); quizBild = true; }
+    const knappar = await p.$$('#mVal button');
+    for (const k of knappar) { const txt = await k.textContent(); if ((txt === f.ratt) !== felMedFlit) { await k.click(); break; } }
+  } else {
+    const ratt = String(f.svar).replace('-', '−');
+    const skriv = felMedFlit ? (ratt === '1' ? '2' : '1') : ratt;
+    for (const c of skriv) await p.click(c === '−' ? '#mPad [data-n="minus"]' : `#mPad [data-n="${c}"]`);
+    await p.click('#mSkjut');
+  }
   if (!malBild && i >= 2 && (await p.isVisible('.utrop.mal'))) { await p.waitForTimeout(350); await p.screenshot({ path: ut + '/r4-mal.png' }); malBild = true; }
   await p.waitForTimeout(2200);
 }
 ok(halvtid, 'halvtidsövningen visades');
+ok(quizSett === 5, 'matchen hade 5 quizfrågor (' + quizSett + ')');
 ok(await p.isVisible('#slut.visas'), 'slutsignalen efter 10 frågor');
 await p.waitForTimeout(600); await p.screenshot({ path: ut + '/r6-slut.png' });
 ok((await p.textContent('#slRatt')) === '8/10', '8 av 10 rätt räknades');
@@ -76,6 +85,8 @@ for (const k of '1234') await p.click(`#kodPad [data-k="${k}"]`); await p.waitFo
 ok(await p.isVisible('#foralder.visas'), 'rätt kod öppnar föräldravyn');
 await p.click('#fExtra [data-extra="10"]'); await p.waitForTimeout(200);
 ok((await p.textContent('#fIdag')).includes('av 30 min'), '+10 min ger 30 min i dag');
+ok((await p.textContent('#fQuiz')).includes('frågor kvar att få'), 'föräldravyn visar quizen per ämne');
+console.log('     quiz i föräldravyn:', (await p.textContent('#fQuiz')).replace(/\s+/g, ' ').slice(0, 170));
 await p.screenshot({ path: ut + '/r8-foralder.png', fullPage: false });
 await p.click('#fTillbaka'); await p.waitForTimeout(400);
 ok((await p.textContent('#sTidStor')) === '13 min kvar i dag', 'startsidan visar 13 min efter extratiden');

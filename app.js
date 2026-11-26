@@ -50,6 +50,21 @@
     return data.profiler[id];
   }
   function profil() { return data.profiler[data.aktiv]; }
+  function quizLage(p, amne) {
+    if (!p.quiz) p.quiz = {};
+    if (!p.quiz[amne]) p.quiz[amne] = Quiz.nyttLage();
+    return p.quiz[amne];
+  }
+  function amneInfo(id) { for (var i = 0; i < Quiz.AMNEN.length; i++) if (Quiz.AMNEN[i].id === id) return Quiz.AMNEN[i]; }
+  function blanda(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+  // Matchens 10 frågor: 5 matte och 5 quiz, halvtid efter 5. Alla tre quizämnen kommer med i varje match.
+  function matchordning() {
+    var amnen = blanda(Quiz.AMNEN.map(function (a) { return a.id; }));
+    var quiz = amnen.concat(blanda(amnen).slice(0, 2));
+    var forsta = blanda(["m", "m", "m", "q", "q"]), andra = blanda(["m", "m", "q", "q", "q"]);
+    var k = 0;
+    return forsta.concat(andra).map(function (t) { return t === "m" ? "m" : quiz[k++]; });
+  }
   function tidIdag(p) {
     if (!p.tid || p.tid.datum !== idag()) p.tid = { datum: idag(), sek: 0, extra: 0 };
     return p.tid;
@@ -198,7 +213,7 @@
   var m = null, upptagen = false;
   function startaMatch() {
     var p = profil(), mot = nastaMot(p);
-    m = { mot: mot, i: 0, vi: 0, de: 0, pos: 0, ratt: 0, prick: [], startniva: p.niva, fraga: null, inmat: "" };
+    m = { mot: mot, i: 0, vi: 0, de: 0, pos: 0, ratt: 0, prick: [], startniva: p.niva, fraga: null, inmat: "", ordning: matchordning() };
     $("mVi").textContent = lagkort(p.lag); $("mDe").textContent = mot.kort;
     $("halvtid").classList.remove("visas"); $("utrop").className = "utrop";
     upptagen = false;
@@ -219,8 +234,11 @@
     if (ruta) ruta.textContent = visat; else $("mSvarRad").textContent = visat;
   }
   function nyFraga() {
-    var p = profil();
-    m.fraga = Matte.skapa(p.niva); m.inmat = "";
+    var p = profil(), typ = m.ordning[m.i];
+    if (typ !== "m") { nyQuizfraga(p, typ); return; }
+    $("mVal").style.display = "none"; $("mSiffror").style.display = "";
+    $("mAmne").style.display = "none"; $("mFlagga").style.display = "none";
+    m.fraga = Matte.skapa(p.niva); m.fraga.typ = "matte"; m.inmat = "";
     $("mNiva").textContent = "Matte · nivå " + p.niva;
     var q = m.fraga.q, ar = q.indexOf("□") >= 0;
     var html = ar ? q.replace(/[<>&]/g, "").replace("□", '<span class="ruta" id="mRuta"> </span>') : q;
@@ -231,15 +249,37 @@
     $("mMinus").disabled = p.niva < 8;
     ritaSvar();
   }
+  function nyQuizfraga(p, amne) {
+    var lage = quizLage(p, amne), v = Quiz.valj(FRAGOR[amne], lage), f = v.fraga, info = amneInfo(amne);
+    m.fraga = { typ: "quiz", amne: amne, id: f.id, q: f.q, ratt: f.ratt, niva: f.niva, nyckel: info.namn + ": " + f.q + (f.flagga ? " " + f.flagga : "") };
+    $("mSiffror").style.display = "none";
+    $("mNiva").textContent = info.namn + " · nivå " + lage.niva;
+    $("mAmne").style.display = "inline-block"; $("mAmne").textContent = info.ikon + " " + info.namn + (v.igen ? " · igen" : "");
+    $("mFlagga").style.display = f.flagga ? "block" : "none"; $("mFlagga").textContent = f.flagga || "";
+    $("mQ").className = "q text"; $("mQ").textContent = f.q;
+    $("mSvarRad").className = "svar"; $("mSvarRad").textContent = "";
+    var val = $("mVal"); val.innerHTML = ""; val.style.display = "flex";
+    blanda([f.ratt].concat(f.fel)).forEach(function (s) {
+      var b = document.createElement("button"); b.textContent = s;
+      b.onclick = function () {
+        if (upptagen) return;
+        var ratt = s === f.ratt;
+        b.classList.add(ratt ? "rattval" : "felval");
+        if (!ratt) val.querySelectorAll("button").forEach(function (x) { if (x.textContent === f.ratt) x.classList.add("rattval"); });
+        svara(ratt);
+      };
+      val.appendChild(b);
+    });
+  }
   function tryck(n) {
-    if (upptagen || !m) return;
+    if (upptagen || !m || m.fraga.typ !== "matte") return;
     if (n === "del") m.inmat = m.inmat.slice(0, -1);
     else if (n === "minus") { if (profil().niva >= 8) m.inmat = m.inmat.charAt(0) === "−" ? m.inmat.slice(1) : "−" + m.inmat; }
     else if (m.inmat.replace("−", "").length < 5) m.inmat += n;
     ritaSvar();
   }
   function skjut() {
-    if (upptagen || !m) return;
+    if (upptagen || !m || m.fraga.typ !== "matte") return;
     var svar = Matte.tolka(m.inmat);
     if (svar === null) { omstart($("mFraga"), "vobbel"); return; }
     svara(svar === m.fraga.svar);
@@ -258,16 +298,23 @@
     if (confirm("Avsluta matchen? Den räknas inte.")) { m = null; visaStart(); }
   };
 
-  function facit(f) { return f.q.indexOf("□") >= 0 ? f.q.replace("□", String(f.svar).replace("-", "−")) : "Svaret är " + String(f.svar).replace("-", "−"); }
+  function facit(f) { if (f.typ === "quiz") return "Rätt svar: " + f.ratt; return f.q.indexOf("□") >= 0 ? f.q.replace("□", String(f.svar).replace("-", "−")) : "Svaret är " + String(f.svar).replace("-", "−"); }
   function svara(ratt) {
     var p = profil(), f = m.fraga, stort, litet, klass, tid = 900;
     upptagen = true;
     m.prick[m.i] = ratt ? "r" : "f";
     // Statistik för föräldravyn
-    var pn = p.perNiva[f.niva] || (p.perNiva[f.niva] = [0, 0]); pn[1]++; if (ratt) pn[0]++;
     if (!ratt) p.miss[f.nyckel] = (p.miss[f.nyckel] || 0) + 1;
-    // Nivån följer spelaren
-    var l = Matte.efterSvar(p, ratt); p.niva = l.niva; p.iRad = l.iRad; p.felIRad = l.felIRad;
+    // Nivån följer spelaren (matten och varje quizämne för sig)
+    var l;
+    if (f.typ === "quiz") {
+      var pa = (p.perAmne || (p.perAmne = {}))[f.amne] || (p.perAmne[f.amne] = [0, 0]); pa[1]++; if (ratt) pa[0]++;
+      var lage = quizLage(p, f.amne), andr = Quiz.efterSvar(lage, { id: f.id }, ratt);
+      l = { andring: andr, niva: lage.niva, quiz: true };
+    } else {
+      var pn = p.perNiva[f.niva] || (p.perNiva[f.niva] = [0, 0]); pn[1]++; if (ratt) pn[0]++;
+      l = Matte.efterSvar(p, ratt); p.niva = l.niva; p.iRad = l.iRad; p.felIRad = l.felIRad;
+    }
     if (ratt) {
       m.ratt++;
       if (m.pos === 2) { m.vi++; m.pos = 0; stort = "MÅL!"; litet = "Publiken jublar!"; klass = "mal"; tid = 1800; }
@@ -363,6 +410,16 @@
       rader += '<div class="stapel"><span class="namn">Nivå ' + n + '</span><span class="bar"><i style="width:' + Math.round(100 * pn[0] / pn[1]) + '%"></i></span><span class="v">' + pn[0] + " av " + pn[1] + " rätt</span></div>";
     }
     $("fPerNiva").innerHTML = rader;
+    // Quiz
+    var varn = [];
+    $("fQuiz").innerHTML = Quiz.AMNEN.map(function (a) {
+      var lage = quizLage(p, a.id), kvarNya = Quiz.nyaKvar(FRAGOR[a.id], lage), pa = (p.perAmne || {})[a.id];
+      if (kvarNya < 20) varn.push(a.namn + " (" + kvarNya + " nya kvar)");
+      return '<div class="stapel"><span class="namn" style="width:92px;color:var(--text)">' + a.ikon + " " + a.namn + '</span><span class="bar"><i style="width:' + (pa ? Math.round(100 * pa[0] / pa[1]) : 0) + '%"></i></span><span class="v">nivå ' + lage.niva + " · " + (pa ? pa[0] + "/" + pa[1] + " rätt" : "inga än") + "</span></div>" +
+        '<div class="dim" style="font-size:12px;margin:-2px 0 8px 102px">' + kvarNya + " av " + FRAGOR[a.id].length + " frågor kvar att få" + (lage.omgang > 1 ? " · omgång " + lage.omgang : "") + "</div>";
+    }).join("");
+    $("fQuizVarning").style.display = varn.length ? "block" : "none";
+    $("fQuizVarning").textContent = varn.length ? "Snart slut på nya frågor i " + varn.join(", ") + ". Be Claude om fler." : "";
     // Det som tar emot
     var miss = Object.keys(p.miss).map(function (k) { return [k, p.miss[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 5);
     $("fMiss").innerHTML = miss.length ? miss.map(function (x) { return "<li><span>" + esc(x[0]) + "</span><span class='dim'>" + x[1] + " fel</span></li>"; }).join("") : "<li class='tom'>Inget än.</li>";
