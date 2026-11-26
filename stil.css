@@ -1,0 +1,189 @@
+:root{
+  --bg:#f4f1e8; --yta:#ffffff; --yta2:#efeadd; --text:#1d1f24; --dim:#6b6f78;
+  --rod:#c8102e; --morkrod:#8f1424; --gron:#15803d; --guld:#d4a017; --linje:rgba(29,31,36,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{overflow:hidden;height:100%;touch-action:manipulation;overscroll-behavior:none}
+body{font-family:Inter,system-ui,sans-serif;background:#2a2d33;color:var(--text);display:flex;justify-content:center;align-items:center;-webkit-user-select:none;user-select:none}
+input{-webkit-user-select:text;user-select:text}
+button{font-family:inherit;color:inherit}
+.rubrik{font-family:"Barlow Condensed",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.02em}
+.dim{color:var(--dim)} .liten{font-size:13px}
+.not{font-size:12px;color:var(--dim);margin-top:8px;line-height:1.45}
+.fel{color:var(--rod);font-size:14px;font-weight:600;min-height:20px;margin:6px 0}
+
+/* ---------- Telefonen: helskärm i mobilen, en ram på datorn ---------- */
+.telefon{position:relative;overflow:hidden;background:var(--bg);width:100vw;height:100vh;height:100dvh}
+@media (min-width:600px){ .telefon{width:390px;height:min(820px,96vh);border-radius:44px;box-shadow:0 0 0 10px #111,0 20px 60px rgba(0,0,0,.5)} }
+.telefon.skak{animation:skak .45s}
+@keyframes skak{20%{transform:translate(-5px,2px)}40%{transform:translate(5px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(2px,0)}}
+
+/* ---------- Bakgrunden (står still, rör sig aldrig) ---------- */
+.scen{position:absolute;inset:0;z-index:0;pointer-events:none}
+.scen img{position:absolute;top:0;left:0;width:100%;height:380px;object-fit:cover;object-position:50% 0}
+.scen .tona{position:absolute;top:280px;left:0;right:0;height:101px;background:linear-gradient(180deg,rgba(110,158,42,0),#6c9d2c)}
+.scen .gras{position:absolute;top:380px;left:0;right:0;bottom:0;background:repeating-linear-gradient(180deg,#6c9d2c 0 48px,#76a736 48px 96px)}
+.blixt{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 10px 4px rgba(255,255,255,.9);opacity:0;animation:blixt .5s ease-out both;pointer-events:none}
+@keyframes blixt{30%{opacity:1}100%{opacity:0}}
+
+/* ---------- Skärmarna ---------- */
+.skarm{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:calc(env(safe-area-inset-top,0px) + 50px) 16px calc(env(safe-area-inset-bottom,0px) + 24px);display:none;z-index:2}
+.skarm.visas{display:block}
+.skarm.lugn{background:var(--bg)}
+.skarm.visas .in{animation:upp .5s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--d,0) * 80ms)}
+@keyframes upp{from{opacity:0;transform:translateY(22px)}}
+.yta{background:var(--yta);border-radius:22px;padding:16px;margin-bottom:12px}
+.kort{background:#fff;border-radius:26px;padding:24px 18px}
+.mitten{text-align:center}
+.etikett{font:700 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+.knapp{display:block;width:100%;border:0;border-radius:99px;min-height:56px;font:800 22px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.04em;background:var(--rod);color:#fff;cursor:pointer;box-shadow:0 4px 0 var(--morkrod)}
+.knapp:active{transform:translateY(3px);box-shadow:0 1px 0 var(--morkrod)}
+.knapp:disabled{opacity:.45}
+.knapp.ljus{background:var(--yta2);color:var(--text);box-shadow:0 4px 0 #d9d3c3}
+.knapp.gron{background:var(--gron);box-shadow:0 4px 0 #0e5a2a}
+.knapp.liten{min-height:44px;font-size:17px;width:auto;padding:0 18px}
+.pill{display:inline-block;padding:6px 11px;border-radius:99px;background:var(--yta2);font:600 12px Inter,sans-serif}
+.gronpill{background:var(--gron);color:#fff}
+.falt{width:100%;border:2px solid var(--linje);border-radius:16px;padding:14px;font:600 18px Inter,sans-serif;background:#fff;outline:none}
+.falt:focus{border-color:var(--rod)}
+.lank{border:0;background:rgba(255,255,255,.92);color:var(--text);font:600 13px Inter;padding:9px 15px;border-radius:99px;cursor:pointer}
+.tillbaka{border:0;background:none;color:var(--dim);font:600 14px Inter;margin-bottom:12px;cursor:pointer}
+.fotokredit{font-size:10px;color:rgba(255,255,255,.88);text-align:center;margin-top:10px;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+
+/* ---------- Start ---------- */
+.lagrad{display:inline-flex;align-items:center;gap:12px;background:#fff;border-radius:22px;padding:8px 14px 8px 8px;box-shadow:0 4px 0 rgba(0,0,0,.15);max-width:100%}
+.skold{width:44px;height:52px;background:var(--rod);clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%);display:flex;align-items:center;justify-content:center;color:#fff;font:800 21px "Barlow Condensed",sans-serif;padding-bottom:7px;flex:none}
+.skold.mot{background:#3f6fb5}
+.skold.stor{width:70px;height:80px;font-size:34px;margin:0 auto 12px}
+.lagrad .namn{font-size:26px;line-height:1}
+.lagrad .sub{font-size:13px;margin-top:3px;font-weight:600;color:var(--dim)}
+.luft{height:190px}
+.luft.liten{height:60px}
+.biljett{background:#fff;border-radius:24px;margin-bottom:12px;overflow:hidden}
+.biljett .topp{background:linear-gradient(120deg,var(--rod),var(--morkrod));color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center}
+.biljett .topp .etikett{color:rgba(255,255,255,.85);margin:0}
+.biljett .topp b{font:800 15px "Barlow Condensed",sans-serif;letter-spacing:.06em}
+.biljett .perf{height:16px;position:relative;background:radial-gradient(circle at 0 50%,transparent 9px,#fff 10px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 9px,#fff 10px) right/51% 100% no-repeat}
+.biljett .perf::after{content:"";position:absolute;left:18px;right:18px;top:50%;border-top:2px dashed var(--linje)}
+.mote{display:flex;align-items:center;justify-content:space-between;padding:16px 14px 4px}
+.mote .lag{width:40%;text-align:center}
+.mote .lag .skold{margin:0 auto 6px;width:56px;height:66px;font-size:27px}
+.mote .lag b{font:800 18px "Barlow Condensed",sans-serif;text-transform:uppercase;display:block;line-height:1.05}
+.vs{width:44px;height:44px;border-radius:50%;background:var(--text);color:#fff;display:flex;align-items:center;justify-content:center;font:800 19px "Barlow Condensed",sans-serif;flex:none}
+.amnen{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:6px 14px 12px}
+.biljett .knapp{width:calc(100% - 32px);margin:0 16px 16px}
+.tid{display:flex;align-items:center;gap:14px}
+.tid .ring{width:56px;height:56px;flex:none}
+.tid .stor{font:800 24px "Barlow Condensed",sans-serif;line-height:1}
+.tid .sma{color:var(--dim);font-size:13px;margin-top:2px}
+.lista li{list-style:none;padding:8px 0;border-top:1px solid var(--linje);font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lista li:first-child{border-top:0}
+.lista .tom{color:var(--dim)}
+.resultat{font:800 18px "Barlow Condensed",sans-serif;padding:2px 9px;border-radius:8px;background:var(--yta2)}
+.resultat.v{background:#e3f2e8;color:var(--gron)} .resultat.f{background:#fbe5e8;color:var(--rod)}
+
+/* ---------- Match ---------- */
+#match{display:none;flex-direction:column;padding-top:calc(env(safe-area-inset-top,0px) + 44px)}
+#match.visas{display:flex}
+.tavla{position:relative;display:flex;align-items:center;justify-content:space-between;background:#1d1f24;color:#fff;border-radius:20px;padding:8px 16px 8px 44px;margin-bottom:8px;border-bottom:4px solid var(--rod)}
+.kryss{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:20px;line-height:30px;cursor:pointer}
+.tavla .kort{display:flex;align-items:center;gap:7px;font:800 19px "Barlow Condensed",sans-serif;width:72px;background:none;padding:0;border-radius:0}
+.tavla .kort.h{justify-content:flex-end}
+.tavla .kort i{width:11px;height:11px;border-radius:3px;background:var(--rod)}
+.tavla .kort.h i{background:#3f6fb5}
+.tavla .res{font:800 36px "Barlow Condensed",sans-serif;letter-spacing:.06em;text-align:center;color:#ffe27a;line-height:1.05}
+.tavla .res.pop{animation:pop .6s}
+@keyframes pop{40%{transform:scale(1.5);color:#fff}}
+.tavla .min{font:700 11px Inter;color:#aab;text-align:center}
+.miniplan{position:relative;height:74px;border-radius:16px;background:repeating-linear-gradient(90deg,#3f9b4f 0 39px,#47a957 39px 78px);margin-bottom:8px;overflow:hidden;border:3px solid #fff;flex:none}
+.miniplan::before{content:"";position:absolute;inset:5px;border:2px solid rgba(255,255,255,.8);border-radius:6px}
+.miniplan::after{content:"";position:absolute;left:50%;top:5px;bottom:5px;border-left:2px solid rgba(255,255,255,.8)}
+.malbur{position:absolute;top:21px;width:10px;height:26px;border:2px solid #fff;background:rgba(255,255,255,.25)}
+.malbur.v{left:0;border-left:0}.malbur.h{right:0;border-right:0}
+.boll{position:absolute;top:23px;width:22px;height:22px;font-size:20px;line-height:22px;margin-left:-11px;transition:left .55s cubic-bezier(.4,1.5,.6,1);z-index:2;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
+.zonnamn{position:absolute;bottom:6px;left:0;right:0;text-align:center;color:#fff;font:700 10px Inter;letter-spacing:.06em;text-transform:uppercase}
+.niva{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;margin-bottom:8px;background:rgba(255,255,255,.9);padding:6px 12px;border-radius:99px;flex:none}
+.prickar{display:flex;gap:4px}
+.prickar i{width:9px;height:9px;border-radius:50%;background:#ddd8cb}
+.prickar i.r{background:var(--gron)}.prickar i.f{background:var(--rod)}.prickar i.nu{outline:2px solid var(--text);outline-offset:1px}
+.fraga{flex:1;min-height:120px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:12px 14px;margin-bottom:8px}
+.fraga.vobbel{animation:vobbel .4s}
+@keyframes vobbel{25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
+.q{font:800 40px "Barlow Condensed",sans-serif;line-height:1.1}
+.q.text{font:700 19px Inter,sans-serif;line-height:1.35}
+.ruta{display:inline-block;min-width:78px;padding:0 8px;border-bottom:4px solid var(--rod);color:var(--rod)}
+.svar{font:800 40px "Barlow Condensed",sans-serif;min-height:0;color:var(--rod)}
+.svar.synlig{min-height:48px;margin-top:6px;border-bottom:4px solid var(--rod);min-width:110px}
+.numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.numpad button{min-height:50px;border:0;border-radius:16px;background:#fff;color:var(--text);font:700 25px Inter,sans-serif;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.14)}
+.numpad button:active{transform:translateY(2px);box-shadow:none}
+.numpad button:disabled{opacity:.25}
+.skjut{margin-top:9px;min-height:54px}
+.kodpad{max-width:280px;margin:10px auto 0}
+.kodpad button{background:var(--yta2);box-shadow:none}
+.prickrad{display:flex;gap:14px;justify-content:center}
+.prickrad i{width:16px;height:16px;border-radius:50%;border:2px solid var(--text)}
+.prickrad i.fylld{background:var(--text)}
+
+/* Utropen: händer en gång per svar */
+.utrop{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;z-index:10;padding:30px}
+.utrop.visas{display:flex}
+.utrop .stort{font:800 62px "Barlow Condensed",sans-serif;text-transform:uppercase;line-height:.95;animation:in .45s cubic-bezier(.2,1.6,.4,1) both}
+.utrop .litet{font:600 17px Inter;margin-top:10px;animation:upp .4s .15s both}
+.utrop.ratt{background:linear-gradient(180deg,transparent 25%,rgba(21,128,61,.9) 50%,transparent 75%)}
+.utrop.ratt .stort,.utrop.ratt .litet{color:#fff}
+.utrop.ratt .stort{animation:svep .5s cubic-bezier(.2,1,.3,1) both}
+@keyframes svep{from{transform:translateX(-120%) skewX(-12deg)}to{transform:none}}
+.utrop.mal{background:radial-gradient(circle at 50% 45%,var(--rod) 0,var(--morkrod) 75%)}
+.utrop.mal .stort{color:#fff;font-size:120px;text-shadow:0 6px 0 rgba(0,0,0,.25)}
+.utrop.mal .litet{color:#ffe27a;font:800 24px "Barlow Condensed";text-transform:uppercase;letter-spacing:.06em}
+.utrop.fel{background:rgba(244,241,232,.95)}
+.utrop.fel .stort{font-size:44px;color:var(--text)}
+.utrop.fel .litet{color:var(--text);font-size:22px}
+@keyframes in{from{transform:scale(.3);opacity:0}70%{transform:scale(1.12)}}
+.konfetti{position:absolute;top:-20px;width:9px;height:14px;z-index:20;pointer-events:none;animation:fall 1.6s cubic-bezier(.3,.6,.6,1) forwards}
+@keyframes fall{to{transform:translate(var(--x),110vh) rotate(var(--r))}}
+
+/* Halvtid */
+.halvtid{position:absolute;inset:0;background:var(--bg);z-index:11;display:none;flex-direction:column;justify-content:center;text-align:center;padding:40px 22px;overflow:hidden}
+.halvtid.visas{display:flex}
+.halvtid .band{position:absolute;top:70px;left:-30px;right:-30px;background:var(--rod);color:#fff;transform:rotate(-4deg);padding:10px 0;font:800 34px "Barlow Condensed";letter-spacing:.12em;animation:svep .6s cubic-bezier(.2,1,.3,1) both}
+.halvtid .ikon{font-size:76px;line-height:1;margin:40px 0 10px;animation:in .5s .2s both}
+.halvtid .ovn{font:800 46px "Barlow Condensed",sans-serif;text-transform:uppercase;line-height:1}
+.halvtid .hur{color:var(--dim);margin:10px 0 18px;font-size:15px}
+.halvtid .visste{text-align:left;margin-bottom:18px}
+
+/* Slut */
+.slutkort{position:relative;overflow:hidden;padding:22px 16px}
+.slutres{font:800 92px "Barlow Condensed",sans-serif;line-height:1;margin:4px 0}
+.stampel{position:absolute;top:18px;right:-34px;background:var(--gron);color:#fff;font:800 16px "Barlow Condensed";letter-spacing:.1em;padding:6px 40px;transform:rotate(35deg);animation:stampel .5s .4s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stampel{from{transform:rotate(35deg) scale(3);opacity:0}}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:14px 0}
+.stats div{background:var(--yta2);border-radius:16px;padding:10px 4px}
+.stats b{display:block;font:800 26px "Barlow Condensed",sans-serif}
+.stats span{font-size:11px;color:var(--dim)}
+.utmaning{display:flex;gap:12px;align-items:center;text-align:left}
+.utmaning .ikon{font-size:34px}
+
+/* Tiden slut */
+.vila{display:flex;flex-direction:column;justify-content:flex-end;min-height:100%;text-align:center}
+.vila .ikon{font-size:64px;margin-bottom:6px}
+
+/* Föräldrar */
+.reglage{display:flex;gap:6px;flex-wrap:wrap}
+.reglage button{border:0;border-radius:99px;padding:10px 13px;background:var(--yta2);color:var(--text);font:700 14px Inter;cursor:pointer}
+.reglage button.på{background:var(--rod);color:#fff}
+.gronreglage button{background:#e3f2e8;color:var(--gron)}
+.extra{margin-top:12px;padding-top:12px;border-top:1px solid var(--linje)}
+.nivarad{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:center}
+.rund{width:46px;height:46px;border-radius:50%;border:0;background:var(--yta2);font:700 24px Inter;cursor:pointer;flex:none}
+.stapel{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:13px}
+.stapel .namn{width:58px;color:var(--dim)}
+.stapel .bar{flex:1;height:9px;border-radius:99px;background:var(--yta2);overflow:hidden}
+.stapel .bar i{display:block;height:100%;background:var(--gron);border-radius:99px}
+.stapel .v{width:74px;text-align:right;color:var(--dim);font-size:12px}
+.laggtill{display:flex;gap:8px;margin-top:10px}
+.laggtill .falt{padding:10px 12px;font-size:16px}
+.smaknapp{border:0;border-radius:99px;padding:7px 12px;background:var(--yta2);font:700 13px Inter;cursor:pointer}
+.smaknapp.rod{background:#fbe5e8;color:var(--rod)}
+.aktivmark{font:700 12px Inter;color:var(--gron)}

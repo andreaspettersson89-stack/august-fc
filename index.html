@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="August FC">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#c8102e">
+<title>August FC</title>
+<link rel="icon" href="ikon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="ikon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<div class="telefon" id="tel">
+
+  <!-- Bakgrunden: riktigt foto, står still -->
+  <div class="scen" id="scen">
+    <img src="bilder/arena-foto.jpg" alt="">
+    <div class="tona"></div><div class="gras"></div>
+  </div>
+
+  <!-- ======== VÄLKOMMEN (första gången) ======== -->
+  <section class="skarm" id="valkommen">
+    <div class="kort mitten in">
+      <div class="skold stor">⚽</div>
+      <div class="rubrik" style="font-size:36px;line-height:1">Välkommen till<br>August FC</div>
+      <p class="dim" style="margin:12px 0 16px">Vem ska spela? Laget får spelarens namn.</p>
+      <input class="falt" id="vNamn" maxlength="16" placeholder="Förnamn" autocomplete="off">
+      <p class="dim liten" style="margin:8px 0 16px">Laget heter <b id="vLag">… FC</b></p>
+      <button class="knapp" id="vVidare">Nästa</button>
+      <p class="not">Allt sparas bara i den här telefonen. Inget konto, ingen reklam, ingen chatt.</p>
+    </div>
+  </section>
+
+  <!-- ======== KODEN (föräldrakod) ======== -->
+  <section class="skarm" id="kod">
+    <div class="kort mitten in">
+      <div class="rubrik" style="font-size:30px" id="kodRubrik">Föräldrakod</div>
+      <p class="dim" id="kodText" style="margin:8px 0 14px">Skriv koden</p>
+      <div class="prickrad" id="kodPrickar"><i></i><i></i><i></i><i></i></div>
+      <p class="fel" id="kodFel"></p>
+      <div class="numpad kodpad" id="kodPad"></div>
+      <button class="tillbaka" id="kodAvbryt" style="margin-top:14px">Avbryt</button>
+    </div>
+  </section>
+
+  <!-- ======== START ======== -->
+  <section class="skarm" id="start">
+    <div class="lagrad in">
+      <div class="skold" id="sSkold">A</div>
+      <div><div class="namn rubrik" id="sLag">August FC</div><div class="sub" id="sSub">Matte · nivå 1</div></div>
+    </div>
+    <div class="luft"></div>
+
+    <div class="biljett in" style="--d:1">
+      <div class="topp"><span class="etikett">Dagens match</span><b id="sOmgang">MATCH 1</b></div>
+      <div class="mote">
+        <div class="lag"><div class="skold" id="sSkold2">A</div><b id="sLag2">August FC</b></div>
+        <div class="vs">VS</div>
+        <div class="lag"><div class="skold mot" id="sMotSkold">E</div><b id="sMot">Ekbackens IF</b></div>
+      </div>
+      <div class="perf"></div>
+      <div class="amnen"><span class="pill">🔢 Matte</span><span class="pill">💪 Halvtidsövning</span></div>
+      <button class="knapp" id="sAvspark">Avspark</button>
+    </div>
+
+    <div class="yta tid in" style="--d:2" id="sTid">
+      <svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--yta2)" stroke-width="4"/><circle id="sRing" cx="18" cy="18" r="15.5" fill="none" stroke="var(--gron)" stroke-width="4" stroke-linecap="round" stroke-dasharray="97.4 97.4" transform="rotate(-90 18 18)"/></svg>
+      <div><div class="stor rubrik" id="sTidStor">20 min kvar i dag</div><div class="sma" id="sTidSma">av 20 minuter</div></div>
+    </div>
+
+    <div class="yta in" style="--d:3" id="sSenaste">
+      <div class="etikett">Senaste matcherna</div>
+      <ul class="lista" id="sSenasteLista"></ul>
+    </div>
+
+    <p style="text-align:center;margin-top:14px"><button class="lank" id="sForalder">🔒 Föräldrar</button></p>
+    <p class="fotokredit">Foto: Yurificacion, CC BY-SA 4.0, beskuren och retuscherad</p>
+  </section>
+
+  <!-- ======== MATCH ======== -->
+  <section class="skarm" id="match">
+    <div class="tavla in">
+      <button class="kryss" id="mAvsluta" aria-label="Avsluta matchen">×</button>
+      <div class="kort"><i></i><span id="mVi">AFC</span></div>
+      <div><div class="res" id="mRes">0–0</div><div class="min" id="mMinut">0'</div></div>
+      <div class="kort h"><span id="mDe">EKB</span><i></i></div>
+    </div>
+    <div class="miniplan in" style="--d:1">
+      <div class="malbur v"></div><div class="malbur h"></div>
+      <div class="boll" id="mBoll">⚽</div>
+      <div class="zonnamn" id="mZon">Mittplan</div>
+    </div>
+    <div class="niva in" style="--d:2"><span id="mNiva">Matte · nivå 1</span><span class="prickar" id="mPrickar"></span></div>
+    <div class="yta fraga in" id="mFraga" style="--d:3">
+      <div id="mQ"></div>
+      <div class="svar" id="mSvarRad"></div>
+    </div>
+    <div class="in" style="--d:4">
+      <div class="numpad" id="mPad">
+        <button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button>
+        <button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button>
+        <button data-n="7">7</button><button data-n="8">8</button><button data-n="9">9</button>
+        <button data-n="minus" id="mMinus">−</button><button data-n="0">0</button><button data-n="del">⌫</button>
+      </div>
+      <button class="knapp skjut" id="mSkjut">Skjut</button>
+    </div>
+
+    <div class="halvtid" id="halvtid">
+      <div class="band">HALVTID</div>
+      <div class="ikon" id="htIkon">🦵</div>
+      <div class="ovn" id="htOvn"></div>
+      <div class="hur" id="htHur"></div>
+      <div class="yta visste"><div class="etikett" style="margin-bottom:4px">💪 Visste du?</div><div id="htVisste"></div></div>
+      <button class="knapp gron" id="htKnapp">Klar! Andra halvlek</button>
+    </div>
+    <div class="utrop" id="utrop"><div class="stort" id="utropStort"></div><div class="litet" id="utropLitet"></div></div>
+  </section>
+
+  <!-- ======== SLUTSIGNAL ======== -->
+  <section class="skarm" id="slut">
+    <div class="luft liten"></div>
+    <div class="yta mitten slutkort in">
+      <div class="stampel" id="slStampel">VINST</div>
+      <div class="etikett">Slutsignal</div>
+      <div class="slutres rubrik" id="slRes">0–0</div>
+      <div class="rubrik" style="font-size:22px" id="slText"></div>
+      <div class="stats">
+        <div><b id="slRatt">0/10</b><span>rätt</span></div>
+        <div><b id="slNiva">1</b><span>matte-nivå</span></div>
+        <div><b id="slMal">0</b><span>mål</span></div>
+      </div>
+      <div class="pill gronpill" id="slNivaUpp"></div>
+    </div>
+    <div class="yta tid in" style="--d:1" id="slTid">
+      <svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--yta2)" stroke-width="4"/><circle id="slRing" cx="18" cy="18" r="15.5" fill="none" stroke="var(--guld)" stroke-width="4" stroke-linecap="round" stroke-dasharray="97.4 97.4" transform="rotate(-90 18 18)"/></svg>
+      <div><div class="stor rubrik" id="slTidStor"></div><div class="sma" id="slTidSma"></div></div>
+    </div>
+    <div class="in" style="--d:2"><button class="knapp" id="slVidare">Spela en match till</button></div>
+    <div class="in" style="--d:3;margin-top:10px"><button class="knapp ljus" id="slHem">Till startsidan</button></div>
+  </section>
+
+  <!-- ======== TIDEN SLUT ======== -->
+  <section class="skarm" id="tidslut">
+    <div class="vila">
+      <div class="kort in">
+        <div class="ikon">🌙</div>
+        <div class="rubrik" style="font-size:38px;line-height:1">Dagens matcher<br>är spelade</div>
+        <p class="dim" style="margin:12px 6px 16px;line-height:1.5">Bra jobbat, tränare! Laget vilar till i morgon.<br>Nästa match: <b style="color:var(--text)" id="tsMot"></b>.</p>
+        <div class="yta utmaning" style="background:var(--yta2);margin:0 0 14px">
+          <div class="ikon">⚽</div>
+          <div><div class="etikett" style="margin-bottom:4px">Om du vill göra något mer</div><b>Gå ut och jonglera. Klarar du 20?</b></div>
+        </div>
+        <button class="knapp ljus" id="tsHem">Till startsidan</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======== FÖRÄLDRAR ======== -->
+  <section class="skarm lugn" id="foralder">
+    <button class="tillbaka" id="fTillbaka">‹ Tillbaka till spelet</button>
+    <div class="rubrik" style="font-size:30px;margin-bottom:4px">Föräldrar</div>
+    <p class="dim liten" style="margin-bottom:12px">Inställningar för <b id="fNamn"></b></p>
+
+    <div class="yta">
+      <div class="etikett">Speltid per dag</div>
+      <div class="reglage" id="fMaxtid">
+        <button data-min="10">10 min</button><button data-min="15">15 min</button><button data-min="20">20 min</button><button data-min="30">30 min</button><button data-min="0">Ingen gräns</button>
+      </div>
+      <div class="not">En match tar 5–8 minuter. En ny match startar bara om minst 5 minuter är kvar, så ingen blir avbruten mitt i en match.<br>I dag: <b id="fIdag"></b></div>
+      <div class="extra" id="fExtraRuta">
+        <div class="etikett">Ge mer tid i dag</div>
+        <div class="reglage gronreglage" id="fExtra"><button data-extra="5">+5 min</button><button data-extra="10">+10 min</button><button data-extra="15">+15 min</button></div>
+        <div class="not">Gäller bara i dag. I morgon är det den vanliga tiden igen.</div>
+      </div>
+    </div>
+
+    <div class="yta">
+      <div class="etikett">Matte</div>
+      <div class="nivarad">
+        <button class="rund" id="fNivaNer" aria-label="Lättare">−</button>
+        <div><b id="fNiva" style="font-size:18px"></b><div class="dim liten" id="fNivaNamn"></div></div>
+        <button class="rund" id="fNivaUpp" aria-label="Svårare">+</button>
+      </div>
+      <div class="not">Nivån flyttar sig av sig själv: 3 rätt i rad → upp, 2 fel i rad → ner. Knapparna är om du vill hoppa direkt.</div>
+      <div id="fPerNiva" style="margin-top:10px"></div>
+    </div>
+
+    <div class="yta">
+      <div class="etikett">Det som tar emot</div>
+      <ul class="lista" id="fMiss"></ul>
+    </div>
+
+    <div class="yta">
+      <div class="etikett">Spelare i den här telefonen</div>
+      <ul class="lista" id="fSpelare"></ul>
+      <div class="laggtill">
+        <input class="falt" id="fNyNamn" maxlength="16" placeholder="Ny spelares förnamn" autocomplete="off">
+        <button class="knapp liten" id="fLaggTill">Lägg till</button>
+      </div>
+      <div class="not">Varje spelare har eget lag, egen nivå och egen speltid. Att byta spelare kräver koden.</div>
+    </div>
+
+    <div class="yta">
+      <div class="etikett">Koden</div>
+      <button class="knapp ljus liten" id="fNyKod">Byt föräldrakod</button>
+    </div>
+
+    <p class="not">Allt sparas bara i den här telefonen. Inga konton, ingen reklam, ingen chatt, ingen AI.</p>
+    <p class="not">Arenafotot: Yurificacion, Wikimedia Commons, licens CC BY-SA 4.0. Beskuret och retuscherat (klubbmärkena i stolarna borttagna).</p>
+  </section>
+</div>
+
+<script src="matte.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
